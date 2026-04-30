@@ -38,19 +38,30 @@ app.post('/api/process', upload.single('file'), async (req, res) => {
       const outputImagePath = `${outputPath}.png`;
 
       await new Promise((resolve, reject) => {
-        const python = spawn('python3', ['process-video.py', inputPath, outputImagePath, 'image']);
+        const python = spawn('python3', ['process-video-simple.py', inputPath, outputImagePath, 'image']);
+
+        let errorOutput = '';
 
         python.stdout.on('data', (data) => {
           console.log(`Python: ${data}`);
         });
 
         python.stderr.on('data', (data) => {
-          console.error(`Python Error: ${data}`);
+          const msg = data.toString();
+          errorOutput += msg;
+          console.error(`Python Error: ${msg}`);
         });
 
         python.on('close', (code) => {
-          if (code === 0) resolve();
-          else reject(new Error(`Python script exited with code ${code}`));
+          if (code === 0) {
+            resolve();
+          } else {
+            reject(new Error(`Image processing failed: ${errorOutput || 'Unknown error'}`));
+          }
+        });
+
+        python.on('error', (err) => {
+          reject(new Error(`Failed to start Python: ${err.message}`));
         });
       });
 
@@ -65,32 +76,44 @@ app.post('/api/process', upload.single('file'), async (req, res) => {
       res.send(processedImage);
 
     } else if (fileType === 'video') {
-      // Process video with Python rembg
+      // Process video with FFmpeg (via Python script)
       const outputVideoPath = `${outputPath}.webm`;
 
       await new Promise((resolve, reject) => {
-        const python = spawn('python3', ['process-video.py', inputPath, outputVideoPath, 'video']);
+        const python = spawn('python3', ['process-video-simple.py', inputPath, outputVideoPath, 'video']);
+
+        let errorOutput = '';
+        let stdOutput = '';
 
         python.stdout.on('data', (data) => {
           const message = data.toString();
+          stdOutput += message;
           console.log(`Python: ${message}`);
-          
-          // Extract progress if available
-          const progressMatch = message.match(/Progress: ([\d.]+)%/);
-          if (progressMatch) {
-            const progress = parseFloat(progressMatch[1]);
-            // Could send progress via websocket here
-          }
         });
 
         python.stderr.on('data', (data) => {
-          console.error(`Python Error: ${data}`);
+          const msg = data.toString();
+          errorOutput += msg;
+          console.error(`Python Error: ${msg}`);
         });
 
         python.on('close', (code) => {
-          if (code === 0) resolve();
-          else reject(new Error(`Python script exited with code ${code}`));
+          if (code === 0) {
+            resolve();
+          } else {
+            reject(new Error(`Video processing failed: ${errorOutput || stdOutput || 'Unknown error'}`));
+          }
         });
+
+        python.on('error', (err) => {
+          reject(new Error(`Failed to start Python: ${err.message}`));
+        });
+
+        // Timeout after 5 minutes
+        setTimeout(() => {
+          python.kill();
+          reject(new Error('Video processing timeout (5 minutes)'));
+        }, 5 * 60 * 1000);
       });
 
       // Read and send processed video
