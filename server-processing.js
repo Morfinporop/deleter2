@@ -24,21 +24,30 @@ app.use(express.static(path.join(__dirname, 'dist')));
 
 // API endpoint BEFORE catch-all
 app.post('/api/process', upload.single('file'), async (req, res) => {
+  console.log('\n=== NEW PROCESSING REQUEST ===');
+  console.log('Time:', new Date().toISOString());
+  
   try {
     if (!req.file) {
+      console.error('❌ No file uploaded');
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
     const fileType = req.body.type;
     const inputPath = req.file.path;
     const outputPath = `${inputPath}_output`;
+    
+    console.log('📁 File:', req.file.originalname);
+    console.log('📦 Type:', fileType);
+    console.log('💾 Size:', (req.file.size / 1024 / 1024).toFixed(2), 'MB');
+    console.log('📂 Input:', inputPath);
 
     if (fileType === 'image') {
       // Process image with Python rembg
       const outputImagePath = `${outputPath}.png`;
 
       await new Promise((resolve, reject) => {
-        const python = spawn('python3', ['process-video-simple.py', inputPath, outputImagePath, 'image']);
+        const python = spawn('python3', ['process-video-robust.py', inputPath, outputImagePath, 'image']);
 
         let errorOutput = '';
 
@@ -80,7 +89,7 @@ app.post('/api/process', upload.single('file'), async (req, res) => {
       const outputVideoPath = `${outputPath}.webm`;
 
       await new Promise((resolve, reject) => {
-        const python = spawn('python3', ['process-video-simple.py', inputPath, outputVideoPath, 'video']);
+        const python = spawn('python3', ['process-video-robust.py', inputPath, outputVideoPath, 'video']);
 
         let errorOutput = '';
         let stdOutput = '';
@@ -129,13 +138,18 @@ app.post('/api/process', upload.single('file'), async (req, res) => {
 
   } catch (error) {
     console.error('Processing error:', error);
+    console.error('Error stack:', error.stack);
     
     // Cleanup on error
     if (req.file && existsSync(req.file.path)) {
       await fs.unlink(req.file.path).catch(() => {});
     }
     
-    res.status(500).json({ error: 'Processing failed', message: error.message });
+    res.status(500).json({ 
+      error: 'Processing failed', 
+      message: error.message,
+      details: error.stack 
+    });
   }
 });
 
