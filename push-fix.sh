@@ -7,7 +7,7 @@ echo ""
 git add .
 
 # Commit with fix message
-git commit -m "Fix Express 5.x path routing error - Change app.get('*') to app.get('/*')"
+git commit -m "Fix Express 5.x - Use middleware instead of wildcard routes"
 
 # Push to main
 git push origin main

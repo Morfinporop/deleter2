@@ -27,8 +27,12 @@ console.log(`
 app.use(express.static(path.join(__dirname, 'dist')));
 
 // Handle all routes - return index.html for SPA
-app.get('/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+// Use middleware instead of route for Express 5.x compatibility
+app.use((req, res) => {
+  // Return index.html for all GET requests
+  if (req.method === 'GET') {
+    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  }
 });
 
 app.listen(PORT, '0.0.0.0', () => {

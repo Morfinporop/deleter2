@@ -22,7 +22,7 @@ const upload = multer({
 // Serve static files from dist directory
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// Process image endpoint
+// API endpoint BEFORE catch-all
 app.post('/api/process', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
@@ -117,8 +117,14 @@ app.post('/api/process', upload.single('file'), async (req, res) => {
 });
 
 // Handle all routes - return index.html for SPA
-app.get('/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+// Use middleware instead of route for Express 5.x compatibility
+app.use((req, res, next) => {
+  // Only handle GET requests that aren't API calls
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  } else {
+    next();
+  }
 });
 
 app.listen(PORT, '0.0.0.0', () => {

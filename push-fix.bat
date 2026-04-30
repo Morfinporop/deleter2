@@ -5,7 +5,7 @@ echo ========================================
 echo.
 
 git add .
-git commit -m "Fix Express 5.x path routing error"
+git commit -m "Fix Express 5.x - Use middleware instead of routes"
 git push origin main
 
 echo.
