@@ -1,0 +1,155 @@
+╔═══════════════════════════════════════════════════════════════════════╗
+║                                                                       ║
+║   MorBack - Исправление ошибки Railway                               ║
+║   "Auto deploy unavailable - Connected branch does not exist"        ║
+║                                                                       ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
+ПРОБЛЕМА:
+Railway не может найти ветку "main" в репозитории Morfinporop/deleter
+
+РЕШЕНИЕ:
+Создать ветку main и залить код на GitHub
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 ПОШАГОВАЯ ИНСТРУКЦИЯ:
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ШАГ 1: Открыть терминал в корне проекта MorBack                    │
+└─────────────────────────────────────────────────────────────────────┘
+
+Windows: Win+R → cmd → Enter
+Mac/Linux: Terminal
+
+cd /path/to/morback
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ШАГ 2: Выполнить команды Git                                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+КОПИРУЙ И ВСТАВЛЯЙ ПО ОДНОЙ:
+
+git init
+
+git add .
+
+git commit -m "MorBack - Production Ready"
+
+git branch -M main
+
+git remote add origin https://github.com/Morfinporop/deleter.git
+
+git push -u origin main --force
+
+
+✅ После каждой команды жди "Success" или зеленую галочку
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ШАГ 3: Проверить на GitHub                                         │
+└─────────────────────────────────────────────────────────────────────┘
+
+Открой в браузере:
+https://github.com/Morfinporop/deleter
+
+Должно быть видно:
+✅ Branch: main
+✅ Файлы: Dockerfile, package.json, server-processing.js
+✅ Последний коммит: "MorBack - Production Ready"
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ШАГ 4: Переподключить Railway                                      │
+└─────────────────────────────────────────────────────────────────────┘
+
+1. Открыть Railway Dashboard: https://railway.app
+2. Выбрать проект MorBack
+3. Settings → Service → Source
+4. Если подключено - нажать "Disconnect"
+5. Нажать "Connect to GitHub repository"
+6. Выбрать: Morfinporop/deleter
+7. Branch: main
+8. Нажать "Connect"
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ШАГ 5: Дождаться деплоя                                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+Railway автоматически начнет:
+▶ Building... (5-8 минут)
+▶ Installing dependencies...
+▶ Building frontend...
+▶ Starting server...
+✅ Deployed!
+
+Статус виден в: Deployments → Latest
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ШАГ 6: Получить URL и проверить                                    │
+└─────────────────────────────────────────────────────────────────────┘
+
+После деплоя:
+1. Railway Dashboard → Deployments
+2. Скопировать Public URL
+3. Открыть в браузере
+4. Загрузить тестовое фото/видео
+5. Проверить обработку
+
+═══════════════════════════════════════════════════════════════════════
+
+🆘 ЕСЛИ ЧТО-ТО НЕ РАБОТАЕТ:
+
+Проблема: "Permission denied"
+Решение: 
+  git remote set-url origin https://github.com/Morfinporop/deleter.git
+  Потом снова: git push -u origin main --force
+
+Проблема: "Branch already exists"
+Решение: Это нормально! Значит код уже залит. Переходи к Шагу 4.
+
+Проблема: Railway build failed
+Решение: 
+  - Проверь логи в Railway → Deployments → View Logs
+  - Убедись что все файлы есть на GitHub
+  - Попробуй использовать Dockerfile.simple вместо Dockerfile
+
+═══════════════════════════════════════════════════════════════════════
+
+📁 ВАЖНЫЕ ФАЙЛЫ (должны быть на GitHub):
+
+✅ Dockerfile
+✅ package.json  
+✅ server-processing.js
+✅ process-video.py
+✅ requirements.txt
+✅ railway.json
+✅ dist/index.html (после npm run build)
+
+═══════════════════════════════════════════════════════════════════════
+
+⚡ БЫСТРЫЙ ДЕПЛОЙ (все в одной команде):
+
+Windows PowerShell:
+  git init; git add .; git commit -m "MorBack"; git branch -M main; git remote add origin https://github.com/Morfinporop/deleter.git; git push -u origin main --force
+
+Mac/Linux:
+  git init && git add . && git commit -m "MorBack" && git branch -M main && git remote add origin https://github.com/Morfinporop/deleter.git && git push -u origin main --force
+
+═══════════════════════════════════════════════════════════════════════
+
+✅ ПОСЛЕ УСПЕШНОГО ДЕПЛОЯ:
+
+Твой сайт будет доступен по адресу типа:
+https://morback-production.up.railway.app
+
+Можно:
+✅ Загружать множество файлов
+✅ Обрабатывать видео и фото
+✅ Скачивать результаты
+✅ Все работает на сервере Railway
+
+═══════════════════════════════════════════════════════════════════════
+
+🎬 MorBack - 100% Free Forever
+📧 Support: Discord (ссылка в футере сайта)
+
+═══════════════════════════════════════════════════════════════════════
